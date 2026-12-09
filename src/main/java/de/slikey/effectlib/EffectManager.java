@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Color;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Entity;
@@ -571,6 +572,8 @@ public class EffectManager implements Disposable {
                         Particle particle = ParticleUtil.getParticle(value);
                         if (particle == null) throw new IllegalStateException("Invalid particle type '" + value.toUpperCase() + "'");
                         field.set(effect, particle);
+                        // Snowball names give the item particle: show a snowball unless a material is set.
+                        if (ParticleUtil.isSnowball(value) && effect instanceof Effect e && e.material == null) e.material = Material.SNOWBALL;
                     }
                 }
                 case ENUM -> {

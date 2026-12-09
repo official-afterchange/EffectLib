@@ -75,7 +75,8 @@
 		<dependency>
 			<groupId>io.papermc.paper</groupId>
 			<artifactId>paper-api</artifactId>
-			<version>[26.2.build,)</version>
+			<!-- Pinned to the oldest supported version, so newer API is never used by mistake. -->
+			<version>26.3.build.273-stable</version>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
