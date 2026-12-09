@@ -79,7 +79,8 @@ public abstract class Effect implements Runnable {
     public float particleOffsetZ = 0;
     public float particleSize = 1;
     /**
-     * Shows the particles to players up to 512 blocks away, even with reduced particles in their settings.
+     * Shows every particle, even to players with reduced particles in their settings, and further than
+     * 32 blocks away when visibleRange is larger.
      * Null uses {@link EffectManager#isForceShow()}.
      */
     public Boolean particleForceShow = null;

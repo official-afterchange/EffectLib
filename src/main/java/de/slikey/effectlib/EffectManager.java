@@ -412,8 +412,8 @@ public class EffectManager implements Disposable {
     }
 
     /**
-     * Whether effects show their particles to players up to 512 blocks away, even with reduced particles in
-     * their settings, when they do not set particleForceShow. True by default.
+     * Whether effects that do not set particleForceShow show every particle, even to players with reduced
+     * particles in their settings, and further than 32 blocks away when visibleRange is larger. True by default.
      */
     public boolean isForceShow() {
         return forceShow;
