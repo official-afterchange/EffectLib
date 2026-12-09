@@ -7,6 +7,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Location;
@@ -37,6 +39,7 @@ public abstract class Effect implements Runnable {
     private long startTime;
     private String parsedBlockDataSource;
     private BlockData parsedBlockData;
+    private ItemStack particleItem;
 
     public EffectType type = EffectType.INSTANT;
     public Particle particle;
@@ -117,8 +120,8 @@ public abstract class Effect implements Runnable {
     }
 
     /**
-     * Can be used to colorize certain particles. As of 1.8, those
-     * include SPELL_MOB_AMBIENT, SPELL_MOB and REDSTONE.
+     * Color of the particles that take one, such as dust, entity_effect,
+     * dust_color_transition, trail and spell particles.
      */
     @Nullable
     public Color getColor() {
@@ -138,7 +141,7 @@ public abstract class Effect implements Runnable {
     }
 
     /**
-     * Used for dust particles in 1.17 and up, to make a color transition.
+     * Color the dust_color_transition particle turns into.
      */
     @Nullable
     public Color getToColor() {
@@ -372,6 +375,28 @@ public abstract class Effect implements Runnable {
     }
 
     /**
+     * The item shown by item particles, made once rather than for every particle.
+     *
+     * @return the item, or null when no material is set
+     */
+    @Nullable
+    protected ItemStack resolveParticleItem() {
+        if (material == null || material.isAir() || !material.isItem()) return null;
+
+        ItemStack item = particleItem;
+        if (item != null && item.getType() == material && getDamage(item) == materialData) return item;
+
+        item = new ItemStack(material);
+        item.editMeta(Damageable.class, damageable -> damageable.setDamage(materialData));
+        particleItem = item;
+        return item;
+    }
+
+    private static int getDamage(ItemStack item) {
+        return item.getItemMeta() instanceof Damageable damageable ? damageable.getDamage() : 0;
+    }
+
+    /**
      * The fake block shown at the particles: blockData parsed once, rather than for every particle.
      *
      * @return the block data, or null when blockData is not set or invalid (logged once)
@@ -439,7 +464,7 @@ public abstract class Effect implements Runnable {
     /**
      * Used to scale up or down a particle's size.
      *
-     * This currently only works with the REDSTONE particle in 1.13 and up.
+     * Used by the dust and dust_color_transition particles.
      */
     public float getParticleSize() {
         return particleSize;
@@ -790,7 +815,7 @@ public abstract class Effect implements Runnable {
                     currentToColor,
                     arrivalTime,
                     material,
-                    materialData,
+                    resolveParticleItem(),
                     resolveBlockData(),
                     blockDuration,
                     shriekDelay,

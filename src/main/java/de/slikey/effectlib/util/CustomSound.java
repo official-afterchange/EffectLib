@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.lang.reflect.Method;
 
 import org.bukkit.Sound;
 import org.bukkit.Location;
@@ -14,11 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 public class CustomSound {
-    private static boolean initializedReflection;
-    private static Method player_playCustomSoundMethod;
-    private static Method player_stopSoundMethod;
-    private static Method player_stopCustomSoundMethod;
-
     private Sound sound;
     private String customSound;
     private float volume = 1.0f;
@@ -71,30 +65,6 @@ public class CustomSound {
                 } catch (Exception ex) {
                     range = 0;
                 }
-            }
-        }
-    }
-
-    private static void initializeReflection(Logger logger) {
-        if (!initializedReflection) {
-            initializedReflection = true;
-
-            try {
-                player_playCustomSoundMethod = Player.class.getMethod("playSound", Location.class, String.class, Float.TYPE, Float.TYPE);
-            } catch (Exception ex) {
-				if (logger != null) logger.warning("Failed to bind to custom sound method");
-            }
-
-            try {
-                player_stopCustomSoundMethod = Player.class.getMethod("stopSound", String.class);
-            } catch (Exception ex) {
-				if (logger != null) logger.warning("Failed to bind to stop custom sound method");
-            }
-
-            try {
-                player_stopSoundMethod = Player.class.getMethod("stopSound", Sound.class);
-            } catch (Exception ex) {
-				if (logger != null) logger.warning("Failed to bind to stop sound method");
             }
         }
     }
@@ -234,14 +204,12 @@ public class CustomSound {
                         Location location = player.getLocation();
                         if (location.getWorld() != null) {
                             if (location.getWorld().equals(sourceLocation.getWorld()) && location.distanceSquared(sourceLocation) <= rangeSquared) {
-                                // player.playSound(sourceLocation, customSound, volume, pitch);
                                 playCustomSound(logger, player, sourceLocation, customSound, volume, pitch);
                             }
                         }
                     }
                 } else if (entity instanceof Player) {
                     Player player = (Player) entity;
-                    // player.playSound(sourceLocation, customSound, volume, pitch);
                     playCustomSound(logger, player, sourceLocation, customSound, volume, pitch);
 
                 }
@@ -275,30 +243,24 @@ public class CustomSound {
     }
 
     public static void stopSound(Logger logger, Player player, String sound) {
-        initializeReflection(logger);
-        if (player_stopCustomSoundMethod == null) return;
         try {
-            player_stopCustomSoundMethod.invoke(player, sound);
+            player.stopSound(sound);
         } catch (Exception ex) {
             if (logger != null) logger.log(Level.WARNING, "Failed to stop custom sound: " + sound, ex);
         }
     }
 
     public static void stopSound(Logger logger, Player player, Sound sound) {
-        initializeReflection(logger);
-        if (player_stopSoundMethod == null) return;
         try {
-            player_stopSoundMethod.invoke(player, sound);
+            player.stopSound(sound);
         } catch (Exception ex) {
             if (logger != null) logger.log(Level.WARNING, "Failed to stop sound: " + sound, ex);
         }
     }
 
     public static void playCustomSound(Logger logger, Player player, Location location, String sound, float volume, float pitch) {
-        initializeReflection(logger);
-        if (player_playCustomSoundMethod == null) return;
         try {
-            player_playCustomSoundMethod.invoke(player, location, sound, volume, pitch);
+            player.playSound(location, sound, volume, pitch);
         } catch (Exception ex) {
             if (logger != null) logger.log(Level.WARNING, "Failed to play custom sound: " + sound, ex);
         }

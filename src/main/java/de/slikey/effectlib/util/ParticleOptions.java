@@ -8,7 +8,6 @@ import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.inventory.meta.Damageable;
 
 public record ParticleOptions(
         DynamicLocation target,
@@ -23,7 +22,7 @@ public record ParticleOptions(
         Color toColor,
         Integer arrivalTime,
         Material material,
-        byte materialData,
+        ItemStack item,
         BlockData blockData,
         long blockDuration,
         Integer shriekDelay,
@@ -38,31 +37,21 @@ public record ParticleOptions(
     public Object resolve(@NotNull Particle particle) {
         Class<?> type = particle.getDataType();
 
-        try {
-            if (type == Particle.Geyser.class) {
-                if (geyserWaterBlocks == null) return null;
-                return new Particle.Geyser(geyserWaterBlocks);
-            }
+        if (type == Particle.Geyser.class) {
+            if (geyserWaterBlocks == null) return null;
+            return new Particle.Geyser(geyserWaterBlocks);
+        }
 
-            if (type == Particle.GeyserBase.class) {
-                if (geyserWaterBlocks == null || geyserBurstImpulse == null) return null;
-                return new Particle.GeyserBase(geyserWaterBlocks, geyserBurstImpulse);
-            }
-        } catch (NoClassDefFoundError ignored) {
-            // This allows for minimal 26.1 support.
+        if (type == Particle.GeyserBase.class) {
+            if (geyserWaterBlocks == null || geyserBurstImpulse == null) return null;
+            return new Particle.GeyserBase(geyserWaterBlocks, geyserBurstImpulse);
         }
 
         if (type == Color.class) {
             return Objects.requireNonNullElse(this.color, Color.RED);
         }
 
-        if (type == ItemStack.class) {
-            if (material == null || material.isAir()) return null;
-
-            ItemStack item = new ItemStack(material);
-            item.editMeta(Damageable.class, damageable -> damageable.setDamage(materialData));
-            return item;
-        }
+        if (type == ItemStack.class) return item;
 
         if (type == BlockData.class) {
             if (material == null || material.isAir()) return null;
