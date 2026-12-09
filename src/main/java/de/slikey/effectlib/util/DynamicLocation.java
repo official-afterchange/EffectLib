@@ -32,7 +32,8 @@ public class DynamicLocation {
     public DynamicLocation(Location location) {
         if (location != null) this.location = location.clone();
         else this.location = null;
-        originalLocation = location;
+        // A copy: the caller's Location is not ours to change.
+        originalLocation = location == null ? null : location.clone();
         entity = null;
     }
 
@@ -44,7 +45,23 @@ public class DynamicLocation {
             this.entity = null;
             location = null;
         }
-        originalLocation = location;
+        // A copy: sharing the object made updateOffsets add the offsets on top of themselves.
+        originalLocation = location == null ? null : location.clone();
+    }
+
+    private DynamicLocation(DynamicLocation other) {
+        location = other.location == null ? null : other.location.clone();
+        originalLocation = other.originalLocation == null ? null : other.originalLocation.clone();
+        entity = other.entity;
+        yawOffset = other.yawOffset;
+        pitchOffset = other.pitchOffset;
+        offset = other.offset == null ? null : other.offset.clone();
+        relativeOffset = other.relativeOffset == null ? null : other.relativeOffset.clone();
+        entityOffset = other.entityOffset == null ? null : other.entityOffset.clone();
+        yaw = other.yaw;
+        pitch = other.pitch;
+        updateLocation = other.updateLocation;
+        updateDirection = other.updateDirection;
     }
 
     public DynamicLocation(Location location, Entity entity) {
@@ -170,14 +187,12 @@ public class DynamicLocation {
         return entity != null && entity.isValid();
     }
 
+    /**
+     * @return a copy that moves independently of this one (it always returned null: the class is not Cloneable)
+     */
     @Override
     public DynamicLocation clone() {
-        try {
-            return (DynamicLocation) super.clone();
-        } catch (CloneNotSupportedException e) {
-            e.printStackTrace();
-            return null;
-        }
+        return new DynamicLocation(this);
     }
 
 }
