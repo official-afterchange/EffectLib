@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.EffectType;
 import de.slikey.effectlib.EffectManager;
+import de.slikey.effectlib.util.ConfigUtils;
 import de.slikey.effectlib.util.VectorUtils;
 
 public class LineEffect extends Effect {
@@ -159,11 +160,11 @@ public class LineEffect extends Effect {
         super.initialize();
 
         if (subEffectAtEnd != null) {
-            subEffectAtEndClass = subEffectAtEnd.getString("subEffectAtEndClass");
+            subEffectAtEndClass = ConfigUtils.getString(subEffectAtEnd, "subEffectAtEndClass");
         }
 
         if (subEffectAtEndCached != null) {
-            subEffectAtEndCachedClass = subEffectAtEndCached.getString("subEffectAtEndCachedClass");
+            subEffectAtEndCachedClass = ConfigUtils.getString(subEffectAtEndCached, "subEffectAtEndCachedClass");
         }
     }
 

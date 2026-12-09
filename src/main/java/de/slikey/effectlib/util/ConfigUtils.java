@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import com.google.common.base.CaseFormat;
+
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -81,6 +83,22 @@ public class ConfigUtils {
                 node.set(path, value);
             }
         }
+    }
+
+    /**
+     * Reads a string option written in camelCase, snake_case or kebab-case, as effect options can be.
+     *
+     * @param camelCaseKey the key in camelCase, such as "subEffectClass"
+     */
+    public static String getString(ConfigurationSection section, String camelCaseKey) {
+        String value = section.getString(camelCaseKey);
+        if (value != null) return value;
+
+        String snakeCase = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, camelCaseKey);
+        value = section.getString(snakeCase);
+        if (value != null) return value;
+
+        return section.getString(snakeCase.replace('_', '-'));
     }
 
     public static ConfigurationSection getConfigurationSection(ConfigurationSection base, String key) {

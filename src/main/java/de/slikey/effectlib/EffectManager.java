@@ -543,9 +543,10 @@ public class EffectManager implements Disposable {
                     if (color != null) field.set(effect, color);
                 }
                 case MAP -> {
-                    if (section.isConfigurationSection(normalizedKey)) {
+                    // Read the key as written: "sub_effect" and "sub-effect" were looked up as "subEffect" and ignored.
+                    if (section.isConfigurationSection(originalKey)) {
                         Map<String, Object> map = (Map<String, Object>) field.get(effect);
-                        ConfigurationSection subSection = section.getConfigurationSection(normalizedKey);
+                        ConfigurationSection subSection = section.getConfigurationSection(originalKey);
                         if (subSection != null) {
                             Set<String> keys = subSection.getKeys(false);
                             for (String mapKey : keys) {
@@ -553,12 +554,12 @@ public class EffectManager implements Disposable {
                             }
                         }
                     } else {
-                        Object raw = section.get(normalizedKey);
+                        Object raw = section.get(originalKey);
                         if (raw instanceof Map) field.set(effect, raw);
                     }
                 }
                 case CONFIGURATION -> {
-                    ConfigurationSection configSection = ConfigUtils.getConfigurationSection(section, normalizedKey);
+                    ConfigurationSection configSection = ConfigUtils.getConfigurationSection(section, originalKey);
                     if (parameterMap != null) {
                         ConfigurationSection baseConfiguration = configSection;
                         configSection = new MemoryConfiguration();

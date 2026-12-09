@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
 import de.slikey.effectlib.util.ColorUtils;
+import de.slikey.effectlib.util.ConfigUtils;
 import de.slikey.effectlib.util.RandomUtils;
 import de.slikey.effectlib.util.DynamicLocation;
 import de.slikey.effectlib.util.ParticleOptions;
@@ -608,7 +609,7 @@ public abstract class Effect implements Runnable {
         }
 
         if (subEffect != null) {
-            subEffectClass = subEffect.getString("subEffectClass");
+            subEffectClass = ConfigUtils.getString(subEffect, "subEffectClass");
         }
     }
 
