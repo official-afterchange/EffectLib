@@ -226,6 +226,21 @@ public class EffectManager implements Disposable {
         }
     }
 
+    /**
+     * Runs a task on the main thread: at once when already on it, otherwise on the next tick.
+     * Effects run asynchronously by default; use this for world changes such as playing sounds.
+     */
+    public void runSync(Runnable task) {
+        if (Bukkit.isPrimaryThread()) {
+            task.run();
+            return;
+        }
+
+        Plugin plugin = owningPlugin;
+        if (plugin == null || !plugin.isEnabled()) return;
+        globalRegionScheduler.run(plugin, scheduledTask -> task.run());
+    }
+
     public Effect getEffect(String effectClass, ConfigurationSection parameters, DynamicLocation origin, DynamicLocation target, ConfigurationSection parameterMap, Player targetPlayer, String logContext) {
         List<Player> targetPlayers = null;
         if (targetPlayer != null) {

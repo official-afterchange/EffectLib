@@ -35,7 +35,10 @@ public class ExplodeEffect extends Effect {
             return;
         }
 
-        location.getWorld().playSound(location, sound, 4.0F, (1.0F + (RandomUtils.random.nextFloat() - RandomUtils.random.nextFloat()) * 0.2F) * 0.7F);
+        // Effects run asynchronously by default: sounds must be played on the main thread.
+        Location soundLocation = location.clone();
+        float pitch = (1.0F + (RandomUtils.random.nextFloat() - RandomUtils.random.nextFloat()) * 0.2F) * 0.7F;
+        effectManager.runSync(() -> soundLocation.getWorld().playSound(soundLocation, sound, 4.0F, pitch));
         display(particle1, location);
         display(particle2, location);
     }
