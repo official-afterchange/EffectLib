@@ -24,7 +24,7 @@ public record ParticleOptions(
         Integer arrivalTime,
         Material material,
         byte materialData,
-        String blockData,
+        BlockData blockData,
         long blockDuration,
         Integer shriekDelay,
         Integer trailDuration,

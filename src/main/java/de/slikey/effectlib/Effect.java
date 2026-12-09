@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Location;
@@ -32,6 +34,8 @@ public abstract class Effect implements Runnable {
     private boolean done = false;
     private boolean playing = false;
     private long startTime;
+    private String parsedBlockDataSource;
+    private BlockData parsedBlockData;
 
     public EffectType type = EffectType.INSTANT;
     public Particle particle;
@@ -364,6 +368,27 @@ public abstract class Effect implements Runnable {
 
     public String getBlockData() {
         return blockData;
+    }
+
+    /**
+     * The fake block shown at the particles: blockData parsed once, rather than for every particle.
+     *
+     * @return the block data, or null when blockData is not set or invalid (logged once)
+     */
+    @Nullable
+    protected BlockData resolveBlockData() {
+        if (blockData == null) return null;
+        if (blockData.equals(parsedBlockDataSource)) return parsedBlockData;
+
+        parsedBlockDataSource = blockData;
+        try {
+            parsedBlockData = Bukkit.createBlockData(blockData.toLowerCase());
+        } catch (IllegalArgumentException e) {
+            parsedBlockData = null;
+            effectManager.onError("Invalid blockData '" + blockData + "' in " + getClass().getSimpleName() + ": " + e.getMessage());
+        }
+
+        return parsedBlockData;
     }
 
     public void setBlockData(String blockData) {
@@ -764,7 +789,7 @@ public abstract class Effect implements Runnable {
                     arrivalTime,
                     material,
                     materialData,
-                    blockData,
+                    resolveBlockData(),
                     blockDuration,
                     shriekDelay,
                     trailDuration,

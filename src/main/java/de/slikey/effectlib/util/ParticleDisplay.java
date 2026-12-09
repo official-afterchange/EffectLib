@@ -2,7 +2,9 @@ package de.slikey.effectlib.util;
 
 import java.util.List;
 
+import org.bukkit.World;
 import org.bukkit.Bukkit;
+import org.bukkit.block.Block;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
@@ -44,14 +46,33 @@ public class ParticleDisplay {
     }
 
     protected void displayFakeBlock(Player player, Location center, ParticleOptions options) {
-        if (options.blockData() == null) return;
-        if (!center.getBlock().isPassable() && !center.getBlock().isEmpty()) return;
+        BlockData blockData = options.blockData();
+        if (blockData == null) return;
 
-        BlockData blockData = Bukkit.createBlockData(options.blockData().toLowerCase());
-        Location b = center.getBlock().getLocation().clone();
-        player.sendBlockChange(b, blockData);
+        Location blockLocation = center.toBlockLocation();
+        // Effects run asynchronously by default: the world is read and the restore scheduled on the main thread.
+        manager.runSync(() -> {
+            if (!canSeeBlock(player, blockLocation)) return;
 
-        Bukkit.getScheduler().runTaskLaterAsynchronously(manager.getOwningPlugin(), () -> player.sendBlockChange(b, b.getBlock().getBlockData()), options.blockDuration());
+            Block block = blockLocation.getBlock();
+            if (!block.isPassable() && !block.isEmpty()) return;
+
+            player.sendBlockChange(blockLocation, blockData);
+            manager.runSyncLater(() -> {
+                if (canSeeBlock(player, blockLocation)) player.sendBlockChange(blockLocation, blockLocation.getBlock().getBlockData());
+            }, options.blockDuration());
+        });
+    }
+
+    /**
+     * Whether the player is in the block's world and the block's chunk is loaded, so reading it loads nothing.
+     */
+    private static boolean canSeeBlock(Player player, Location blockLocation) {
+        World world = blockLocation.getWorld();
+        return world != null
+            && player.isOnline()
+            && player.getWorld().equals(world)
+            && world.isChunkLoaded(blockLocation.getBlockX() >> 4, blockLocation.getBlockZ() >> 4);
     }
 
     public void setManager(EffectManager manager) {

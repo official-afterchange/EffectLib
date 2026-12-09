@@ -242,6 +242,15 @@ public class EffectManager implements Disposable {
         globalRegionScheduler.run(plugin, scheduledTask -> task.run());
     }
 
+    /**
+     * Runs a task on the main thread after a delay.
+     */
+    public void runSyncLater(Runnable task, long delayTicks) {
+        Plugin plugin = owningPlugin;
+        if (plugin == null || !plugin.isEnabled()) return;
+        globalRegionScheduler.runDelayed(plugin, scheduledTask -> task.run(), Math.max(1, delayTicks));
+    }
+
     public Effect getEffect(String effectClass, ConfigurationSection parameters, DynamicLocation origin, DynamicLocation target, ConfigurationSection parameterMap, Player targetPlayer, String logContext) {
         List<Player> targetPlayers = null;
         if (targetPlayer != null) {
