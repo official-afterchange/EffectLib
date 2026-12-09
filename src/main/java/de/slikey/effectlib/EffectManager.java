@@ -537,7 +537,7 @@ public class EffectManager implements Disposable {
                         color = ColorUtils.parse(fieldSection, fieldKey);
                     } catch (IllegalArgumentException e) {
                         // Keep the effect's default color rather than dropping the whole effect.
-                        onError("Invalid color '" + stringValue + "' for EffectLib property '" + originalKey + "' of class " + effect.getClass().getSimpleName() + " in " + logContext + ": " + e.getMessage());
+                        logEffectLoadingProblem(originalKey, effect.getClass(), section, logContext, "invalid color '" + stringValue + "' (" + e.getMessage() + "), keeping the default color");
                         return true;
                     }
                     if (color != null) field.set(effect, color);
@@ -592,7 +592,7 @@ public class EffectManager implements Disposable {
                         Particle particle = ParticleUtil.getParticle(value);
                         if (particle == null) {
                             // Keep the effect's default particle rather than dropping the whole effect.
-                            onError("Unknown particle '" + value + "' for EffectLib property '" + originalKey + "' of class " + effect.getClass().getSimpleName() + " in " + logContext + ", using the default particle");
+                            logEffectLoadingProblem(originalKey, effect.getClass(), section, logContext, "unknown particle '" + value + "', keeping the default particle");
                             return true;
                         }
                         field.set(effect, particle);
@@ -627,6 +627,18 @@ public class EffectManager implements Disposable {
             @NotNull ConfigurationSection section,
             @NotNull String logContext) {
         logEffectLoadingError(key, effectClass, section, logContext, null);
+    }
+
+    /**
+     * Logs a configuration problem the effect recovers from, in the same format as other property errors.
+     */
+    private void logEffectLoadingProblem(
+            @NotNull String key,
+            @NotNull Class<?> effectClass,
+            @NotNull ConfigurationSection section,
+            @NotNull String logContext,
+            @NotNull String problem) {
+        onError("Error assigning EffectLib property: '" + key + "' of class: '" + effectClass.getSimpleName() + "' in: '" + section.getCurrentPath() + "' (" + logContext + "): " + problem);
     }
 
     private void logEffectLoadingError(
