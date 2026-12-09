@@ -82,7 +82,7 @@ public class ImageLoadTask implements Runnable {
                 callback.loaded(new BufferedImage[0]);
                 return;
             }
-        } else if (!fileName.startsWith(File.pathSeparator)) {
+        } else if (!new File(fileName).isAbsolute()) {
             imageFile = new File(effectManager.getOwningPlugin().getDataFolder(), fileName);
             if (!imageFile.exists()) imageFile = new File(fileName);
         } else {

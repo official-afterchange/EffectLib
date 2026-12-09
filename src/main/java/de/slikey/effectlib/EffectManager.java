@@ -53,7 +53,7 @@ public class EffectManager implements Disposable {
     private Logger logger;
     private Map<Effect, ScheduledTask> effects;
     private ParticleDisplay display;
-    private boolean disposed;
+    private volatile boolean disposed;
     private boolean disposeOnTermination;
     private boolean debug = false;
     private boolean stackTraces = true;
@@ -191,8 +191,14 @@ public class EffectManager implements Disposable {
     public void start(Effect effect) {
         if (disposed) throw new IllegalStateException("EffectManager is disposed and not able to accept any effects.");
         if (disposeOnTermination) throw new IllegalStateException("EffectManager is awaiting termination to dispose and not able to accept any effects.");
-        if (effects.containsKey(effect)) effect.cancel(false);
-        if (!owningPlugin.isEnabled()) return;
+        // Restarting a running effect: stop its previous task only. Cancelling the effect itself marked the new
+        // run as done, so it never played.
+        if (effects.containsKey(effect)) removeEffect(effect);
+        if (!owningPlugin.isEnabled()) {
+            // The effect will never run: end it, so isPlaying() does not stay true.
+            effect.cancel();
+            return;
+        }
 
         ScheduledTask task = null;
 
@@ -359,8 +365,8 @@ public class EffectManager implements Disposable {
             disposed = true;
             cancel(false);
             effects = null;
-            owningPlugin = null;
-            logger = null;
+            // owningPlugin and logger are kept: an effect still running on another thread may log an error or
+            // check the plugin, which used to throw a NullPointerException.
             display = null;
             imageCache = null;
             imageCacheFolder = null;
@@ -678,6 +684,8 @@ public class EffectManager implements Disposable {
     }
 
     public void loadImage(final String fileName, final ImageLoadCallback callback) {
+        if (disposed || !owningPlugin.isEnabled()) return;
+
         BufferedImage[] images = imageCache.get(fileName);
         if (images != null) {
             callback.loaded(images);
@@ -685,10 +693,15 @@ public class EffectManager implements Disposable {
         }
 
         owningPlugin.getServer().getScheduler().runTaskAsynchronously(owningPlugin,
-                new ImageLoadTask(this, fileName, images1 -> owningPlugin.getServer().getScheduler().runTask(owningPlugin, () -> {
-                    imageCache.put(fileName, images1);
-                    callback.loaded(images1);
-                })));
+                new ImageLoadTask(this, fileName, images1 -> {
+                    // The download may end after the plugin was disabled or this manager disposed.
+                    if (disposed || !owningPlugin.isEnabled()) return;
+                    owningPlugin.getServer().getScheduler().runTask(owningPlugin, () -> {
+                        if (disposed) return;
+                        imageCache.put(fileName, images1);
+                        callback.loaded(images1);
+                    });
+                }));
     }
 
     public void registerEffectClass(String key, Class<? extends Effect> effectClass) {

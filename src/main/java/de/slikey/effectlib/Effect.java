@@ -31,8 +31,9 @@ public abstract class Effect implements Runnable {
     protected DynamicLocation origin = null;
     protected DynamicLocation target = null;
     protected int maxIterations;
-    private boolean done = false;
-    private boolean playing = false;
+    // Effects run on scheduler threads: volatile so every thread sees the latest state.
+    private volatile boolean done = false;
+    private volatile boolean playing = false;
     private long startTime;
     private String parsedBlockDataSource;
     private BlockData parsedBlockData;
@@ -699,8 +700,9 @@ public abstract class Effect implements Runnable {
 
     public final void start() {
         prepare();
-        effectManager.start(this);
+        // Set before scheduling: an instant effect could otherwise finish first and stay "playing" forever.
         playing = true;
+        effectManager.start(this);
     }
 
     public final void infinite() {
