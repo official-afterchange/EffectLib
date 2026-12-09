@@ -585,7 +585,11 @@ public class EffectManager implements Disposable {
                     String value = fieldSection.getString(fieldKey);
                     if (value != null) {
                         Particle particle = ParticleUtil.getParticle(value);
-                        if (particle == null) throw new IllegalStateException("Invalid particle type '" + value.toUpperCase() + "'");
+                        if (particle == null) {
+                            // Keep the effect's default particle rather than dropping the whole effect.
+                            onError("Unknown particle '" + value + "' for EffectLib property '" + originalKey + "' of class " + effect.getClass().getSimpleName() + " in " + logContext + ", using the default particle");
+                            return true;
+                        }
                         field.set(effect, particle);
                         // Snowball names give the item particle: show a snowball unless a material is set.
                         if (ParticleUtil.isSnowball(value) && effect instanceof Effect e && e.material == null) e.material = Material.SNOWBALL;
