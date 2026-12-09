@@ -173,9 +173,9 @@ public class ModifiedEffect extends Effect {
 
             innerEffect.prepare();
 
-            if (xEquation != null) xTransform = EquationStore.getInstance().getTransform(xEquation, _variables);
-            if (yEquation != null) yTransform = EquationStore.getInstance().getTransform(yEquation, _variables);
-            if (zEquation != null) zTransform = EquationStore.getInstance().getTransform(zEquation, _variables);
+            xTransform = getPositionTransform("xEquation", xEquation);
+            yTransform = getPositionTransform("yEquation", yEquation);
+            zTransform = getPositionTransform("zEquation", zEquation);
         }
 
         if (innerEffect == null) {
@@ -183,7 +183,7 @@ public class ModifiedEffect extends Effect {
             return;
         }
 
-        if (origin != null && xTransform != null || yTransform != null || zTransform != null) {
+        if (origin != null && (xTransform != null || yTransform != null || zTransform != null)) {
             Vector offset = new Vector(
                 xTransform == null ? 0 : xTransform.get(step, maxIterations, variableA, variableB),
                 yTransform == null ? 0 : yTransform.get(step, maxIterations, variableA, variableB),
@@ -243,6 +243,23 @@ public class ModifiedEffect extends Effect {
             effectManager.onError(ex);
         }
         step++;
+    }
+
+    /**
+     * @return the transform of a position equation, or null when it is not set or invalid (the error is logged:
+     * an invalid equation used to be ignored silently, as if it always gave 0)
+     */
+    private EquationTransform getPositionTransform(String option, String equation) {
+        if (equation == null) return null;
+
+        EquationTransform transform = EquationStore.getInstance().getTransform(equation, _variables);
+        Exception ex = transform.getException();
+        if (ex != null) {
+            effectManager.onError("Error parsing " + option + ": '" + equation + "'", ex);
+            return null;
+        }
+
+        return transform;
     }
 
     public Effect getInnerEffect() {
