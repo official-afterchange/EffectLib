@@ -95,6 +95,8 @@ public class DiscoBallEffect extends Effect {
 
             link = target.toVector().subtract(location.toVector());
             length = (float) link.length();
+            // A line of length 0 would give NaN coordinates.
+            if (length == 0) continue;
             link.normalize();
 
             ratio = length / lineParticles;

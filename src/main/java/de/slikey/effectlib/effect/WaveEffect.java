@@ -180,7 +180,13 @@ public class WaveEffect extends Effect {
         }
 
         if (firstStep) {
-            velocity.copy(location.getDirection().setY(0).normalize().multiply(0.2));
+            Vector direction = location.getDirection().setY(0);
+            // Looking straight up or down leaves no horizontal direction: use the yaw instead.
+            if (direction.lengthSquared() < 1.0E-8) {
+                double yaw = Math.toRadians(location.getYaw());
+                direction = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
+            }
+            velocity.copy(direction.normalize().multiply(0.2));
             invalidate(location);
         }
         location.add(velocity);

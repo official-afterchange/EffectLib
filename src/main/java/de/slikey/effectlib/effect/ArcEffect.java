@@ -56,6 +56,11 @@ public class ArcEffect extends Effect {
 
         Vector link = target.toVector().subtract(location.toVector());
         float length = (float) link.length();
+        // Origin and target at the same place: there is no arc to draw, and the math would give NaN.
+        if (length == 0) {
+            display(particle, location);
+            return;
+        }
         float pitch = (float) (4 * height / Math.pow(length, 2));
 
         Vector v;

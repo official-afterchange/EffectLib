@@ -119,7 +119,8 @@ public class LineEffect extends Effect {
         float length = (float) link.length();
         if (maxLength > 0) length = (float) Math.min(length, maxLength);
 
-        link.normalize();
+        // Origin and target at the same place: normalizing would give NaN coordinates.
+        if (link.lengthSquared() > 0) link.normalize();
 
         float ratio = length / particles;
         Vector v = link.multiply(ratio);
