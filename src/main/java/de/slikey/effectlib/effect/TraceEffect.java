@@ -75,7 +75,7 @@ public class TraceEffect extends Effect {
 
         wayPoints.add(location.toVector());
         step++;
-        if (step % refresh != 0) return;
+        if (refresh > 1 && step % refresh != 0) return;
 
         synchronized(wayPoints) {
             Location particleLocation;

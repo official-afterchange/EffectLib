@@ -110,7 +110,8 @@ public class LineEffect extends Effect {
         if (length > 0) target = location.clone().add(location.getDirection().normalize().multiply(length));
         else target = getTarget();
 
-        int amount = particles / zigZags;
+        // zigZags: 0 (or a negative value) used to divide by zero on every run, zigzag or not.
+        int amount = zigZags > 0 ? particles / zigZags : particles;
         if (target == null) {
             cancel();
             return;
@@ -121,6 +122,8 @@ public class LineEffect extends Effect {
 
         // Origin and target at the same place: normalizing would give NaN coordinates.
         if (link.lengthSquared() > 0) link.normalize();
+
+        if (particles <= 0) return;
 
         float ratio = length / particles;
         Vector v = link.multiply(ratio);

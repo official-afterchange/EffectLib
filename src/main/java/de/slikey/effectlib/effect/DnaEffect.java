@@ -107,7 +107,7 @@ public class DnaEffect extends Effect {
                 drawParticle(location, v, particleHelix, colorHelix);
             }
 
-            if (step % baseInterval == 0) {
+            if (baseInterval > 0 && step % baseInterval == 0) {
                 for (int i = -particlesBase; i <= particlesBase; i++) {
                     if (i == 0) continue;
 

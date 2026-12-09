@@ -67,7 +67,9 @@ public class DiscoBallEffect extends Effect {
         }
 
         //Lines
-        int mL = RandomUtils.random.nextInt(maxLines - 2) + 2;
+        // nextInt needs a positive bound: maxLines under 3 or max under 1 used to throw on every run.
+        int mL = maxLines > 2 ? RandomUtils.random.nextInt(maxLines - 2) + 2 : Math.max(maxLines, 0);
+        if (max <= 0) mL = 0;
 
         double x;
         double y;

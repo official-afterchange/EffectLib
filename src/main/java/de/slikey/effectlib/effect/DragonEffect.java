@@ -79,6 +79,8 @@ public class DragonEffect extends Effect {
         float y;
         Vector v;
 
+        if (particles <= 0) return;
+
         for (int j = 0; j < stepsPerIteration; j++) {
             if (step % particles == 0) {
                 rndF.clear();
