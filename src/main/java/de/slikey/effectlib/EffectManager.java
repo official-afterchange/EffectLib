@@ -532,23 +532,15 @@ public class EffectManager implements Disposable {
                 }
                 case STRING -> field.set(effect, fieldSection.getString(fieldKey));
                 case COLOR -> {
-                    String value = fieldSection.getString(fieldKey);
-                    if (value != null) {
-                        Color color;
-                        if (value.equalsIgnoreCase("random")) {
-                            byte alpha = (byte) (Math.random() * 255);
-                            byte red = (byte) (Math.random() * 255);
-                            byte green = (byte) (Math.random() * 255);
-                            byte blue = (byte) (Math.random() * 255);
-                            int hex = (alpha << 24) | (red << 16) | (green << 8) | blue;
-                            color = Color.fromARGB(hex);
-                        } else {
-                            if (value.startsWith("#")) value = value.substring(1);
-                            int hex = Integer.parseUnsignedInt(value, 16);
-                            color = value.length() > 6 ? Color.fromARGB(hex) : Color.fromRGB(hex);
-                        }
-                        field.set(effect, color);
+                    Color color;
+                    try {
+                        color = ColorUtils.parse(fieldSection, fieldKey);
+                    } catch (IllegalArgumentException e) {
+                        // Keep the effect's default color rather than dropping the whole effect.
+                        onError("Invalid color '" + stringValue + "' for EffectLib property '" + originalKey + "' of class " + effect.getClass().getSimpleName() + " in " + logContext + ": " + e.getMessage());
+                        return true;
                     }
+                    if (color != null) field.set(effect, color);
                 }
                 case MAP -> {
                     if (section.isConfigurationSection(normalizedKey)) {

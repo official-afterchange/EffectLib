@@ -13,6 +13,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
+import de.slikey.effectlib.util.ColorUtils;
 import de.slikey.effectlib.util.RandomUtils;
 import de.slikey.effectlib.util.DynamicLocation;
 import de.slikey.effectlib.util.ParticleOptions;
@@ -592,17 +593,7 @@ public abstract class Effect implements Runnable {
     }
 
     protected List<Color> parseColorList(String colors) {
-        List<Color> colorList = new ArrayList<>();
-        String[] args = colors.split(",");
-        if (args.length >= 1) {
-            for (String str : args) {
-                try {
-                    int rgb = Integer.parseInt(str.trim().replace("#", ""), 16);
-                    colorList.add(Color.fromRGB(rgb));
-                } catch (NumberFormatException ignored) {}
-            }
-        }
-        return colorList;
+        return ColorUtils.parseList(colors, error -> effectManager.onError(error + " in the color list of " + getClass().getSimpleName()));
     }
 
     protected void initialize() {
