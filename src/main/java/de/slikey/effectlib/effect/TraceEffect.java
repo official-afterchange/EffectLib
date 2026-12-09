@@ -49,6 +49,7 @@ public class TraceEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
     }
 

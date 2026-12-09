@@ -101,6 +101,7 @@ public class EquationEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
         miniStep = 0;
     }

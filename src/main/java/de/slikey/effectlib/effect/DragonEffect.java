@@ -61,6 +61,7 @@ public class DragonEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
     }
 

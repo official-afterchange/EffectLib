@@ -67,6 +67,7 @@ public class CubeEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
     }
 

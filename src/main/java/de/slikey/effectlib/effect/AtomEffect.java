@@ -79,6 +79,7 @@ public class AtomEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
     }
 

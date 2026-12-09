@@ -93,6 +93,7 @@ public class WaveEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         firstStep = true;
     }
 

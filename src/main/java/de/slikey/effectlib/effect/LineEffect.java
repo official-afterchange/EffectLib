@@ -89,6 +89,7 @@ public class LineEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
         if (effectAtEndCached != null) {
             effectAtEndCached.cancel();

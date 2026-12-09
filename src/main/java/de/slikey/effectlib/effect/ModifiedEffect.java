@@ -99,6 +99,7 @@ public class ModifiedEffect extends Effect {
 
     @Override
     public void reset() {
+        super.reset();
         step = 0;
         if (innerEffect != null) innerEffect.prepare();
     }
