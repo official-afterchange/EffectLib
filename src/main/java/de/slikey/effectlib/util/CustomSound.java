@@ -1,5 +1,6 @@
 package de.slikey.effectlib.util;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.logging.Level;
@@ -131,15 +132,21 @@ public class CustomSound {
 		if (customSound != null && !customSound.isEmpty()) stopSound(null, player, customSound);
     }
 
+    @Override
     public int hashCode() {
-        return (sound == null ? 0 : sound.hashCode()) + 31 * (Float.floatToIntBits(pitch) + 31 * Float.floatToIntBits(volume));
+        return Objects.hash(sound, customSound, volume, pitch, range);
     }
 
+    @Override
     public boolean equals(Object other) {
-        if (!(other instanceof CustomSound)) return false;
+        // Was inverted: two sounds were equal when they differed.
+        if (!(other instanceof CustomSound otherSound)) return false;
 
-        CustomSound otherEffect = (CustomSound) other;
-        return sound != otherEffect.sound || pitch != otherEffect.pitch || volume != otherEffect.volume;
+        return Objects.equals(sound, otherSound.sound)
+            && Objects.equals(customSound, otherSound.customSound)
+            && Float.compare(volume, otherSound.volume) == 0
+            && Float.compare(pitch, otherSound.pitch) == 0
+            && range == otherSound.range;
     }
 
     public int getRange() {
@@ -186,7 +193,8 @@ public class CustomSound {
             if (!playBuiltin) {
                 // This is here to match the previous behavior when range = 0, which falls back to the native
                 // sound play method
-                if (sourceLocation.getWorld() != null){
+                // A custom sound has no Sound: playing null threw, and the effect with it.
+                if (sound != null && sourceLocation.getWorld() != null) {
                     sourceLocation.getWorld().playSound(sourceLocation, sound, volume, pitch);
                 }
             }
