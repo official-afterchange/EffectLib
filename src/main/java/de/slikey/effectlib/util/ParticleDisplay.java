@@ -33,7 +33,7 @@ public class ParticleDisplay {
             }
 
         } catch (Exception ex) {
-            if (manager != null) manager.onError(ex);
+            if (manager != null) manager.onError("Failed to display particle " + particle.getKey() + " (data type: " + particle.getDataType().getSimpleName() + "): " + ex.getMessage(), ex);
         }
     }
 
