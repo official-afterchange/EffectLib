@@ -77,6 +77,11 @@ public abstract class Effect implements Runnable {
     public float particleOffsetY = 0;
     public float particleOffsetZ = 0;
     public float particleSize = 1;
+    /**
+     * Shows the particles to players up to 512 blocks away, even with reduced particles in their settings.
+     * Null uses {@link EffectManager#isForceShow()}.
+     */
+    public Boolean particleForceShow = null;
     public boolean asynchronous = true;
     public boolean disappearWithOriginEntity = false;
     public boolean disappearWithTargetEntity = false;
@@ -760,6 +765,7 @@ public abstract class Effect implements Runnable {
                     speed,
                     amount,
                     particleSize,
+                    particleForceShow != null ? particleForceShow : effectManager.isForceShow(),
                     currentColor,
                     currentToColor,
                     arrivalTime,

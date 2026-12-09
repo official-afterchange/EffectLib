@@ -58,6 +58,7 @@ public class EffectManager implements Disposable {
     private boolean debug = false;
     private boolean stackTraces = true;
     private int visibleRange = 32;
+    private boolean forceShow = true;
     private File imageCacheFolder;
     private Map<String, BufferedImage[]> imageCache;
     private final Set<UUID> ignoredPlayers = new HashSet<>();
@@ -408,6 +409,18 @@ public class EffectManager implements Disposable {
 
     public Map<Effect, ScheduledTask> getEffects() {
         return effects;
+    }
+
+    /**
+     * Whether effects show their particles to players up to 512 blocks away, even with reduced particles in
+     * their settings, when they do not set particleForceShow. True by default.
+     */
+    public boolean isForceShow() {
+        return forceShow;
+    }
+
+    public void setForceShow(boolean forceShow) {
+        this.forceShow = forceShow;
     }
 
     public int getParticleRange() {

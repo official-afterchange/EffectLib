@@ -38,7 +38,7 @@ public class ParticleDisplay {
     }
 
     private void playerDisplay(Particle particle, ParticleOptions options, Location center, Player player) {
-        player.spawnParticle(particle, center, options.amount(), options.offsetX(), options.offsetY(), options.offsetZ(), options.speed(), options.resolve(particle), true);
+        player.spawnParticle(particle, center, options.amount(), options.offsetX(), options.offsetY(), options.offsetZ(), options.speed(), options.resolve(particle), options.forceShow());
 
         displayFakeBlock(player, center, options);
     }

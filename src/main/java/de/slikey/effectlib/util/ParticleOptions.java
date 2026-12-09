@@ -18,6 +18,7 @@ public record ParticleOptions(
         float speed,
         int amount,
         float size,
+        boolean forceShow,
         Color color,
         Color toColor,
         Integer arrivalTime,
